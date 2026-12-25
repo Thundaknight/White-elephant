@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>White elephant wheel</title>
-<meta name="claude:search" content="A spin wheel for a white elephant or Yankee swap gift exchange. Add names, spin to pick who goes next, and each picked person comes off the wheel and joins a numbered turn order. The gift stealing rules are listed on the page, with an optional final steal for the first player that can be ticked on. On a phone held sideways, the wheel and names sit on the left and the rules on the right. Christmas look: evergreen page with string lights and snow, a red, white, green and gold wheel with a candy cane rim, and a white elephant in a Santa hat in the middle. Also a random name picker or raffle wheel.">
+<meta name="claude:search" content="A spin wheel for a white elephant or Yankee swap gift exchange. Add names, spin to pick who goes next, and each picked person comes off the wheel and joins a numbered turn order. The gift stealing rules are listed on the page, including a final steal for the first player. On a phone held sideways, the wheel and names sit on the left and the rules on the right. Christmas look: evergreen page with string lights and snow, a red, white, green and gold wheel with a candy cane rim, and a white elephant in a Santa hat in the middle. Also a random name picker or raffle wheel.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito+Sans:wght@400;700&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#0f5132;--deep:#08351f;--ink:#fffdf7;--gold:#ffcf4d;--red:#cf142b;--dark:#08351f}
@@ -67,10 +67,6 @@ ul,ol{list-style:none;margin:0;padding:0}
 #rules{list-style:disc;padding-left:20px;display:grid;gap:8px;font-size:17px}
 #rules li::marker{color:var(--gold)}
 #rules strong{color:var(--gold)}
-#opt{display:flex;gap:12px;align-items:flex-start;margin-top:16px;padding:14px;background:var(--bg);border-radius:12px;font-size:17px;cursor:pointer}
-#opt input{flex:none;width:24px;height:24px;min-height:0;margin:1px 0 0;padding:0;accent-color:var(--gold)}
-#optstate{color:var(--gold);font-weight:700}
-#ahead{display:block;margin-top:8px;padding-top:8px;border-top:1px solid #5fa27e}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 @media(min-width:860px),(orientation:landscape) and (min-width:540px){
 main{grid-template-columns:minmax(0,3fr) minmax(0,2fr);height:100vh;height:100dvh}
@@ -86,7 +82,7 @@ main{grid-template-columns:repeat(2,minmax(0,1fr))}
 #spin{position:absolute;bottom:10px;right:8px;width:clamp(60px,21vh,88px);aspect-ratio:1;padding:0;font-size:clamp(19px,6vh,26px);border:3px solid #fff}
 .side{padding:12px 14px 24px;gap:20px}
 h2{font-size:20px;margin-bottom:6px}
-#rules,#opt{font-size:clamp(13px,4vh,16px);line-height:1.3}#rules{gap:4px}#opt{padding:8px 10px;margin-top:8px}#ahead{margin-top:5px;padding-top:5px}
+#rules{font-size:clamp(13px,4vh,16px);line-height:1.3}#rules{gap:4px}
 }
 .row button{border:2px solid #5fa27e;padding:0 16px;font-weight:700}
 </style>
@@ -105,9 +101,9 @@ h2{font-size:20px;margin-bottom:6px}
 <li>If your gift is stolen, open a new one or steal a different one.</li>
 <li><strong>A gift can only be stolen once per round.</strong></li>
 <li><strong>After 3 steals in total, a gift is locked.</strong> It can’t be stolen again.</li>
-<li>The game ends when everyone has a gift.</li>
-</ul>
-<label id="opt"><input type="checkbox" id="last"><span><strong>Optional: final steal.</strong> Whoever goes first also gets the last steal of the game. <span id="optstate"></span><span id="ahead">Decide beforehand: can the final steal take a locked gift?</span></span></label></div>
+<li><strong>Whoever goes first also gets the last steal of the game.</strong></li>
+<li>The game ends when everyone has a gift and the final steal is done.</li>
+</ul></div>
 </section></main>
 
 <script>
@@ -142,17 +138,14 @@ function lists(){
   $('lh').textContent=S.left.length?`On the wheel: ${S.left.length}`:'On the wheel: nobody';
   $('sample').hidden=!S.sample;$('none').hidden=S.order.length>0;$('acts').hidden=!S.order.length;
   $('clear').hidden=!S.left.length&&!S.order.length;
-  $('spin').disabled=busy||!S.left.length;for(const i of['side','acts','opt'])$(i).inert=busy;
+  $('spin').disabled=busy||!S.left.length;for(const i of['side','acts'])$(i).inert=busy;
 }
 function say(show){
   const o=S.order,p=o[o.length-1];
   $('out').hidden=!show||!p;if(!p)return;
   $('who').textContent=p.n;
-  $('sub').textContent=`goes ${nth(o.length)}`+(!S.left.length&&S.last&&o.length>1?`. ${o[0].n} gets the final steal.`:'');
+  $('sub').textContent=`goes ${nth(o.length)}`+(!S.left.length&&o.length>1?`. ${o[0].n} gets the final steal.`:'');
 }
-function opt(){$('last').checked=!!S.last;$('optstate').textContent=S.last?'We’re playing with this.':'Tick to use it.'}
-$('last').onchange=e=>{S.last=e.target.checked;opt();say(!$('out').hidden);save()};
-opt();
 function all(){clearTimeout(timer);wheel();lists();say();save()}
 function rnd(n){const u=new Uint32Array(1),m=Math.floor(4294967296/n)*n;do crypto.getRandomValues(u);while(u[0]>=m);return u[0]%n}
 
